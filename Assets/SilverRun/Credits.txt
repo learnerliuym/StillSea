@@ -1,0 +1,9 @@
+《静海》V0.9 · 银潮
+本场景基于 Whitewater 版。鱼类原模型和贴图由 Mint 提供，资源页标注为 CC0 1.0。
+Atlantic mackerel (48) https://mint.gg/free-3d-models/atlantic-mackerel
+Atlantic herring (34) https://mint.gg/free-3d-models/atlantic-herring
+Sardine fish (54) https://mint.gg/free-3d-models/sardine-fish
+https://creativecommons.org/publicdomain/zero/1.0/
+本项目对三个静态 GLB 模型进行单位及方向校正、网格减面，保留表面贴图，在 Unity 中实现顶点摆尾、多级精度与集群运动。
+大白鲨模型来源见 Assets/Whitewater/Grab3D-License.txt。
+
