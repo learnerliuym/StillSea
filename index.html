@@ -81,10 +81,10 @@ el("play").onclick=async()=>{
    return fail("浏览器未启用 WebGL 2，请开启硬件加速或下载电脑版。");
  try{
    const loader=document.createElement("script");
-   loader.src="Build/5286fd5498-Web.loader.js";
+   loader.src="Build/4f839cf3d2-Web.loader.js";
    await new Promise((resolve,reject)=>{loader.onload=resolve;loader.onerror=reject;document.head.appendChild(loader)});
    await createUnityInstance(canvas,{
-     dataUrl:"Build/b7e7030dae-Web.data.unityweb",frameworkUrl:"Build/b559145184-Web.framework.js.unityweb",codeUrl:"Build/2a29134dee-Web.wasm.unityweb",
+     dataUrl:"Build/cd8873e1e4-Web.data.unityweb",frameworkUrl:"Build/dcd3b1d589-Web.framework.js.unityweb",codeUrl:"Build/230e4aaa4d-Web.wasm.unityweb",
      streamingAssetsUrl:"StreamingAssets",companyName:"StillSea",productName:"StillSea",productVersion:"1.4.0",
      devicePixelRatio:Math.min(1,1600/innerWidth,1000/innerHeight),
      showBanner:(msg,type)=>{console.warn(msg);if(type==="error")fail("游戏启动失败，请刷新或下载电脑版。")}
