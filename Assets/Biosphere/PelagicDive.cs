@@ -91,7 +91,12 @@ public partial class PelagicDive : MonoBehaviour {
  void Start(){
   spawn=shark.position;
   impact=gameObject.AddComponent<AudioSource>();impact.playOnAwake=false;impact.spatialBlend=0;
-  sea.loop=true;sea.volume=0;sea.Play();
+  sea.loop=true;sea.volume=0;
+#if UNITY_WEBGL && !UNITY_EDITOR
+  StartCoroutine(StartAmbient());
+#else
+  sea.Play();
+#endif
   swimmer.applyRootMotion=false;
   graph=PlayableGraph.Create("Shark");
   var output=AnimationPlayableOutput.Create(graph,"Swim",swimmer);
@@ -99,7 +104,16 @@ public partial class PelagicDive : MonoBehaviour {
   best=PlayerPrefs.GetInt("Fathom.Best",0);
   InitEcho();InitFish();MakeMist();ResetRun();BuildHUD();BuildSkills();BuildChart();PaintHUD();
  }
- void OnDestroy(){if(chartTexture)Destroy(chartTexture);if(graph.IsValid())graph.Destroy();SaveScore();if(compass)Destroy(compass);if(font)Destroy(font);ClearMist();}
+ void OnDestroy(){if(chartTexture)Destroy(chartTexture);if(graph.IsValid())graph.Destroy();SaveScore();if(compass)Destroy(compass);ClearMist();}
+#if UNITY_WEBGL && !UNITY_EDITOR
+ System.Collections.IEnumerator StartAmbient(){
+  // Audio decoding is asynchronous on the web, even for preloaded clips.
+  var clip=sea.clip;
+  if(clip.loadState==AudioDataLoadState.Unloaded)clip.LoadAudioData();
+  while(clip.loadState==AudioDataLoadState.Loading)yield return null;
+  if(clip.loadState==AudioDataLoadState.Loaded)sea.Play();
+ }
+#endif
  void OnApplicationQuit(){SaveScore();}
  void OnApplicationFocus(bool focus){if(!focus&&Playing&&!Lost&&!Application.isBatchMode&&!InSkills&&!InChart)Paused=true;}
  void SaveScore(){
@@ -171,7 +185,9 @@ public partial class PelagicDive : MonoBehaviour {
   if(keys!=null){
    if(keys.mKey.wasPressedThisFrame)muted=!muted;
    if(!InSkills&&!InChart&&(keys.escapeKey.wasPressedThisFrame||keys.pKey.wasPressedThisFrame)&&!Lost)Paused=!Paused;
+#if !UNITY_WEBGL || UNITY_EDITOR
    if(Paused&&!InSkills&&!InChart&&keys.qKey.wasPressedThisFrame){SaveScore();Application.Quit();return;}
+#endif
    if(!keys.rKey.isPressed)resetting=false;
    resetHold=keys.rKey.isPressed&&!resetting?resetHold+dt:0;
    if(resetHold>.85f||Lost&&keys.rKey.wasPressedThisFrame){resetting=true;ResetRun();PaintHUD();return;}

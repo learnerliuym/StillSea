@@ -33,7 +33,7 @@ public partial class PelagicDive {
   return label;
  }
  void BuildHUD(){
-  font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei UI","Microsoft YaHei","SimHei","Arial Unicode MS","Noto Sans CJK SC","Arial"},24);
+  font=Resources.Load<Font>("StillSeaHUD");
   hud=new GameObject("Undercurrent • HUD",typeof(RectTransform)).GetComponent<RectTransform>();
   var canvas=hud.gameObject.AddComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=eye;canvas.planeDistance=.12f;canvas.sortingOrder=100;
   var scaler=hud.gameObject.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -142,6 +142,9 @@ public partial class PelagicDive {
   caption.text=Lost?(Clock-lastHit<.3f?"遭到大梭鱼袭击":"饱食度耗尽")+"    /    "+Age[FinalStage]+"    /    "+FinalXP+" 经验    /    "+FinalSP+" SP":"青色可捕食    /    红色有威胁    /    金色为成年目标";
   stats.text="得分  "+Score+"       捕食  "+Eaten+" 尾       最佳  "+Max(Score,best);
   help.text=Lost?"本局经验、技能点和属性已清零。\n最高分保留，下局从幼鲨开始。":"W S 前后   ·   A D 转向   ·   ↑ ↓ 升降   ·   Shift 冲刺   ·   空格或左键捕食\nG 海图   ·   Tab 加点   ·   右键环视   ·   M 静音   ·   长按 R 重开   ·   Q 退出";
+#if UNITY_WEBGL && !UNITY_EDITOR
+  help.text=help.text.Replace("   ·   Q 退出","");
+#endif
   restart.text=Lost?"按 R 再来一局":resetHold>.12f?"长按 R 重新开始…":"按 P 或 Esc 继续";
  }
 }
