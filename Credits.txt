@@ -1,0 +1,15 @@
+《静海》1.0  潜猎
+鲨鱼基于 Whitewater 的 Grab3D Great White Shark 模型（CC0 1.0，AI 辅助制作）。原始许可详见 Assets/Whitewater/Grab3D-License.txt。
+https://grab3d.com/models/animals/great-white-shark/
+成长造型、口部形态键、本项目游动绑定由本作在 Blender 中完成。成年体保留原模型，Pup、Young、Subadult 对应三个较小的形态，Gape 和 Snap 用于咬合。各阶段体长及行为是游戏设计。
+Mint 的静态模型及贴图以 CC0 1.0 提供。模型经 Blender 统一方向、减面，Unity 的着色器控制摆尾，场景共用三档网格。
+https://mint.gg/free-3d-models/atlantic-mackerel
+https://mint.gg/free-3d-models/atlantic-herring
+https://mint.gg/free-3d-models/sardine-fish
+https://mint.gg/free-3d-models/blue-tang
+https://mint.gg/free-3d-models/red-snapper
+https://mint.gg/free-3d-models/bluefin-tuna
+https://mint.gg/free-3d-models/great-barracuda
+https://creativecommons.org/publicdomain/zero/1.0/
+环境音、冲刺和鱼群声沿用本项目 Undertow 音效，咬击与受伤也由这些素材变调播放。
+

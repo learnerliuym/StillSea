@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020c14">
+<title>静海 · StillSea | 共生海域</title>
+<meta name="description" content="从白沙湾的一条幼鲨开始，在七片海域中捕食、成长，听见深海里虎鲸的回声。">
+<link rel="icon" href="fin.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#020c14;color:#eefbff;font:15px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+canvas,#cover{position:fixed;inset:0;width:100%;height:100%;outline:none}
+canvas{background:#020c14;display:block}
+#cover{overflow:auto;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;padding:5vh 6vw;background:#020c14}
+#cover[hidden], [hidden]{display:none!important}
+#cover:before,#cover:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+#cover:before{background:url(sea.png) center / cover no-repeat;left:13%;filter:brightness(1.35)}
+#cover:after{background:linear-gradient(90deg,#020c14 0%,#020c14 13%,rgba(2,12,20,.77) 27%,transparent 55%),linear-gradient(0deg,#020c14,transparent 31%,transparent 82%,#020c1470)}
+header,footer,nav,.brand,.meter{display:flex;align-items:center;justify-content:space-between;gap:1.6em}
+.brand{font-size:13px;letter-spacing:.35em;font-weight:650;gap:.85em}
+a{color:inherit;text-decoration:none}
+a:hover{color:#8cf2da}
+nav,footer{font-size:13px;color:#b3c9d3}
+main{padding:4vh 0 6vh 2vw}
+small{color:#88e1d1;letter-spacing:.24em;font-size:12px}
+h1{margin:.17em 0 .26em;font:500 clamp(68px,8vw,132px)/1.24 "Songti SC","STSong","SimSun",serif;letter-spacing:.23em}
+p{color:#c1d6df;line-height:2;margin:0 0 2em;letter-spacing:.08em}
+button{background:#96ebd8;border:0;font-family:inherit;font-weight:600;font-size:16px;color:#031a23;letter-spacing:.15em;padding:16px 30px;cursor:pointer;border-radius:3px;min-width:185px}
+button:hover{background:#c1fff1}
+button span{margin-left:2em}
+footer{border-top:1px solid #a8e4ed30;padding-top:20px;flex-wrap:wrap}
+kbd{font:13px monospace;margin-right:.5em;color:#a1e8d9}
+.keys{display:flex;flex-wrap:wrap;gap:1.55em}
+#loading{width:min(300px,77vw);color:#abebdd;font-size:13px}
+progress{width:100%;height:4px;appearance:none;border:0;background:#21434c}
+progress::-webkit-progress-bar{background:#21434c}
+progress::-webkit-progress-value{background:#96ebd8}
+#error{margin-bottom:12px;color:#ffcfac;max-width:26em}
+@media(max-width:850px),(max-aspect-ratio:6/5){
+ #cover:before{inset:4vh 0 auto;height:52vh;background-size:cover;background-position:59% center}
+ #cover:after{background:linear-gradient(#020c14 3%,transparent 19%,transparent 34%,#020c14 56%)}
+ main{padding:29vh 0 3vh}h1{font-size:60px}nav,footer{font-size:12px;gap:.9em}.brand{font-size:11px}
+ .keys{gap:.7em}#cover{padding:3vh 5vw}p{font-size:14px;margin-bottom:1.3em}
+}
+@media(max-height:530px) and (min-aspect-ratio:6/5){h1{font-size:50px}main{padding:1vh}p{margin:0 0 .6em}footer{padding-top:6px}button{padding:10px}}
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720" tabindex="-1" aria-label="静海游戏画面"></canvas>
+<div id="cover">
+<header><div class="brand"><img src="fin.svg" width="38" alt="">STILLSEA</div>
+<nav><a href="https://github.com/learnerliuym/StillSea/releases/download/v1.4.0/StillSea-1.4-Windows.zip">Windows ↓</a><a href="https://github.com/learnerliuym/StillSea/releases/download/v1.4.0/StillSea-1.4-macOS.zip">macOS ↓</a></nav></header>
+<main><small>共生海域　/　V1.4</small><h1>静海</h1>
+<p>从白沙湾出发，游过七片海域。<br>在鱼群散开之前，听见虎鲸的回声。</p>
+<div id="error" role="alert" hidden></div>
+<button id="play">开始潜游<span>→</span></button>
+<div id="loading" hidden><div class="meter"><span id="state">载入海域</span><span id="percent">0%</span></div><progress value="0" max="100"></progress></div>
+</main>
+<footer><div class="keys"><span><kbd>W S</kbd>前后</span><span><kbd>A D</kbd>转向</span><span><kbd>↑ ↓</kbd>升降</span><span><kbd>空格</kbd>捕食</span><span><kbd>G</kbd>海图</span><span><kbd>P</kbd>暂停</span></div>
+<nav><span>电脑键鼠操作</span><a href="https://github.com/learnerliuym/StillSea" target="_blank" rel="noopener">游戏说明 ↗</a><a href="OFL.txt">字体许可</a></nav></footer>
+</div>
+<script>
+const el=id=>document.getElementById(id), canvas=el("game");
+canvas.oncontextmenu=e=>e.preventDefault();
+function fail(message){
+ el("error").textContent=message;
+ el("error").hidden=false; el("loading").hidden=true;
+ el("play").hidden=false; el("play").textContent="重新加载";
+ el("play").onclick=()=>location.reload();
+}
+function progress(p){
+ const n=Math.floor(p*100);
+ el("percent").textContent=n+"%";
+ document.querySelector("progress").value=n;
+ if(n>=90)el("state").textContent="正在进入白沙湾";
+}
+el("play").onclick=async()=>{
+ el("play").hidden=true; el("loading").hidden=false;
+ if(!window.WebAssembly||!document.createElement("canvas").getContext("webgl2"))
+   return fail("浏览器未启用 WebGL 2，请开启硬件加速或下载电脑版。");
+ try{
+   const loader=document.createElement("script");
+   loader.src="Build/5286fd5498-Web.loader.js";
+   await new Promise((resolve,reject)=>{loader.onload=resolve;loader.onerror=reject;document.head.appendChild(loader)});
+   await createUnityInstance(canvas,{
+     dataUrl:"Build/b7e7030dae-Web.data.unityweb",frameworkUrl:"Build/b559145184-Web.framework.js.unityweb",codeUrl:"Build/2a29134dee-Web.wasm.unityweb",
+     streamingAssetsUrl:"StreamingAssets",companyName:"StillSea",productName:"StillSea",productVersion:"1.4.0",
+     devicePixelRatio:Math.min(1,1600/innerWidth,1000/innerHeight),
+     showBanner:(msg,type)=>{console.warn(msg);if(type==="error")fail("游戏启动失败，请刷新或下载电脑版。")}
+   },progress);
+   el("cover").hidden=true;canvas.focus();
+ }catch(err){console.error(err);fail("海域加载失败，请检查网络后重试，或下载电脑版。")}
+}
+</script>
+</body></html>
